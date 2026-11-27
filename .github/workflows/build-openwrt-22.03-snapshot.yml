@@ -35,7 +35,7 @@ jobs:
           sudo -E apt-get autoremove --purge -y
           sudo -E apt-get clean
 
-      - name: Clone OpenWrt 22.03 Snapshot (openwrt-22.03 branch)
+      - name: Clone OpenWrt 22.03 Snapshot
         run: |
           git clone --depth 1 --branch openwrt-22.03 https://github.com/openwrt/openwrt.git
 
@@ -54,7 +54,6 @@ jobs:
           cd openwrt
           ./scripts/feeds update -a
 
-          # Download Argon Theme v2.2.8 (Compatible with OpenWrt 22.03)
           echo "Downloading Argon Theme..."
           rm -rf package/luci-theme-argon
           git clone --depth 1 --branch v2.2.8 \
@@ -62,8 +61,8 @@ jobs:
           package/luci-theme-argon
 
           if [ ! -f package/luci-theme-argon/Makefile ]; then
-              echo "ERROR: Argon download failed!"
-              exit 1
+            echo "ERROR: Argon download failed!"
+            exit 1
           fi
           echo "Argon downloaded successfully!"
 
@@ -74,8 +73,7 @@ jobs:
           set -e
           cp custom/mt7621_zte_e8820v2.dts openwrt/target/linux/ramips/dts/mt7621_zte_e8820v2.dts
 
-          if ! grep -q "define Device/zte_e8820v2" openwrt/target/linux/ramips/image/mt7621.mk; then
-            cat << 'EOF' >> openwrt/target/linux/ramips/image/mt7621.mk
+          cat << 'EOF' >> openwrt/target/linux/ramips/image/mt7621.mk
 
 define Device/zte_e8820v2
   $(Device/dsa-migration)
@@ -87,15 +85,6 @@ define Device/zte_e8820v2
 endef
 TARGET_DEVICES += zte_e8820v2
 EOF
-          fi
-
-          if ! grep -q "zte,e8820v2)" openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/01_leds; then
-            sed -i '/case $board in/a \\tzte,e8820v2)\\\n\t\tucidef_set_led_netdev "sys" "SYS_LED" "$boardname:white:sys" "eth0" "tx rx"\\\n\t\tucidef_set_led_default "power" "POWER_LED" "$boardname:white:power" "1"\\\n\t\t;;' openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/01_leds
-          fi
-
-          if ! grep -q "zte,e8820v2)" openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/02_network; then
-            sed -i '/case $board in/a \\tzte,e8820v2)\\\n\t\tucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" "wan"\\\n\t\t;;' openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/02_network
-          fi
 
           cp custom/diffconfig openwrt/.config
           cd openwrt
