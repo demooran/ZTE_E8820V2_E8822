@@ -15,67 +15,67 @@ jobs:
       cancel-in-progress: false
 
     steps:
-    - name: Checkout this repo
-      uses: actions/checkout@v4
+      - name: Checkout this repo
+        uses: actions/checkout@v4
 
-    - name: Set Build Date & Timezone
-      run: |
-        sudo timedatectl set-timezone "Asia/Aden"
-        echo "BUILD_DATE=$(date +'%Y%m%d-%H%M')" >> $GITHUB_ENV
+      - name: Set Build Date & Timezone
+        run: |
+          sudo timedatectl set-timezone "Asia/Aden"
+          echo "BUILD_DATE=$(date +'%Y%m%d-%H%M')" >> $GITHUB_ENV
 
-    - name: Clean & Install prerequisites
-      run: |
-        sudo docker rmi $(docker image ls -q) 2>/dev/null || true
-        sudo rm -rf /usr/share/dotnet /etc/mysql /etc/php /usr/local/lib/android /opt/ghc
-        sudo -E apt-get -y purge azure-cli google-cloud-cli google-chrome-stable firefox powershell dotnet-sdk*
-        sudo -E apt-get update
-        sudo -E apt-get -y install build-essential clang flex bison g++ gawk \
-        gcc-multilib g++-multilib gettext git libncurses5-dev libssl-dev \
-        python3-setuptools rsync swig unzip zlib1g-dev file wget ccache time
-        sudo -E apt-get autoremove --purge -y
-        sudo -E apt-get clean
+      - name: Clean & Install prerequisites
+        run: |
+          sudo docker rmi $(docker image ls -q) 2>/dev/null || true
+          sudo rm -rf /usr/share/dotnet /etc/mysql /etc/php /usr/local/lib/android /opt/ghc
+          sudo -E apt-get -y purge azure-cli google-cloud-cli google-chrome-stable firefox powershell dotnet-sdk*
+          sudo -E apt-get update
+          sudo -E apt-get -y install build-essential clang flex bison g++ gawk \
+          gcc-multilib g++-multilib gettext git libncurses5-dev libssl-dev \
+          python3-setuptools rsync swig unzip zlib1g-dev file wget ccache time
+          sudo -E apt-get autoremove --purge -y
+          sudo -E apt-get clean
 
-    - name: Clone OpenWrt 22.03 Snapshot (openwrt-22.03 branch)
-      run: |
-        git clone --depth 1 --branch openwrt-22.03 https://github.com/openwrt/openwrt.git
+      - name: Clone OpenWrt 22.03 Snapshot (openwrt-22.03 branch)
+        run: |
+          git clone --depth 1 --branch openwrt-22.03 https://github.com/openwrt/openwrt.git
 
-    - name: Cache dl and build_dir
-      uses: actions/cache@v4
-      with:
-        path: |
-          openwrt/dl
-          openwrt/staging_dir
-        key: ${{ runner.os }}-openwrt-22.03-snapshot-${{ hashFiles('custom/diffconfig', 'diy-part2.sh') }}
-        restore-keys: |
-          ${{ runner.os }}-openwrt-22.03-snapshot-
+      - name: Cache dl and build_dir
+        uses: actions/cache@v4
+        with:
+          path: |
+            openwrt/dl
+            openwrt/staging_dir
+          key: ${{ runner.os }}-openwrt-22.03-snapshot-${{ hashFiles('custom/diffconfig', 'diy-part2.sh') }}
+          restore-keys: |
+            ${{ runner.os }}-openwrt-22.03-snapshot-
 
-    - name: Update & Install feeds + Argon v2.2.8
-      run: |
-        cd openwrt
-        ./scripts/feeds update -a
+      - name: Update & Install feeds + Argon v2.2.8
+        run: |
+          cd openwrt
+          ./scripts/feeds update -a
 
-        # Download Argon Theme v2.2.8 (Compatible with OpenWrt 22.03)
-        echo "Downloading Argon Theme..."
-        rm -rf package/luci-theme-argon
-        git clone --depth 1 --branch v2.2.8 \
-        https://github.com/jerrykuku/luci-theme-argon.git \
-        package/luci-theme-argon
+          # Download Argon Theme v2.2.8 (Compatible with OpenWrt 22.03)
+          echo "Downloading Argon Theme..."
+          rm -rf package/luci-theme-argon
+          git clone --depth 1 --branch v2.2.8 \
+          https://github.com/jerrykuku/luci-theme-argon.git \
+          package/luci-theme-argon
 
-        if [ ! -f package/luci-theme-argon/Makefile ]; then
-            echo "ERROR: Argon download failed!"
-            exit 1
-        fi
-        echo "Argon downloaded successfully!"
+          if [ ! -f package/luci-theme-argon/Makefile ]; then
+              echo "ERROR: Argon download failed!"
+              exit 1
+          fi
+          echo "Argon downloaded successfully!"
 
-        ./scripts/feeds install -a
+          ./scripts/feeds install -a
 
-    - name: Prepare Device & Run diy-part2.sh
-      run: |
-        set -e
-        cp custom/mt7621_zte_e8820v2.dts openwrt/target/linux/ramips/dts/mt7621_zte_e8820v2.dts
+      - name: Prepare Device & Run diy-part2.sh
+        run: |
+          set -e
+          cp custom/mt7621_zte_e8820v2.dts openwrt/target/linux/ramips/dts/mt7621_zte_e8820v2.dts
 
-        if ! grep -q "define Device/zte_e8820v2" openwrt/target/linux/ramips/image/mt7621.mk; then
-          cat << 'EOF' >> openwrt/target/linux/ramips/image/mt7621.mk
+          if ! grep -q "define Device/zte_e8820v2" openwrt/target/linux/ramips/image/mt7621.mk; then
+            cat << 'EOF' >> openwrt/target/linux/ramips/image/mt7621.mk
 
 define Device/zte_e8820v2
   $(Device/dsa-migration)
@@ -87,42 +87,42 @@ define Device/zte_e8820v2
 endef
 TARGET_DEVICES += zte_e8820v2
 EOF
-        fi
+          fi
 
-        if ! grep -q "zte,e8820v2)" openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/01_leds; then
-          sed -i '/case $board in/a \\tzte,e8820v2)\\\n\t\tucidef_set_led_netdev "sys" "SYS_LED" "$boardname:white:sys" "eth0" "tx rx"\\\n\t\tucidef_set_led_default "power" "POWER_LED" "$boardname:white:power" "1"\\\n\t\t;;' openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/01_leds
-        fi
+          if ! grep -q "zte,e8820v2)" openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/01_leds; then
+            sed -i '/case $board in/a \\tzte,e8820v2)\\\n\t\tucidef_set_led_netdev "sys" "SYS_LED" "$boardname:white:sys" "eth0" "tx rx"\\\n\t\tucidef_set_led_default "power" "POWER_LED" "$boardname:white:power" "1"\\\n\t\t;;' openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/01_leds
+          fi
 
-        if ! grep -q "zte,e8820v2)" openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/02_network; then
-          sed -i '/case $board in/a \\tzte,e8820v2)\\\n\t\tucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" "wan"\\\n\t\t;;' openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/02_network
-        fi
+          if ! grep -q "zte,e8820v2)" openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/02_network; then
+            sed -i '/case $board in/a \\tzte,e8820v2)\\\n\t\tucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" "wan"\\\n\t\t;;' openwrt/target/linux/ramips/mt7621/base-files/etc/board.d/02_network
+          fi
 
-        cp custom/diffconfig openwrt/.config
-        cd openwrt
-        make defconfig
+          cp custom/diffconfig openwrt/.config
+          cd openwrt
+          make defconfig
 
-        chmod +x ../diy-part2.sh
-        GITHUB_WORKSPACE="$(cd .. && pwd)" ../diy-part2.sh
-        make defconfig
+          chmod +x ../diy-part2.sh
+          GITHUB_WORKSPACE="$(cd .. && pwd)" ../diy-part2.sh
+          make defconfig
 
-    - name: Download Package Source
-      run: |
-        cd openwrt
-        make download -j$(nproc)
-        find dl -size 0 -exec rm -f {} \;
+      - name: Download Package Source
+        run: |
+          cd openwrt
+          make download -j$(nproc)
+          find dl -size 0 -exec rm -f {} \;
 
-    - name: Build Firmware
-      run: |
-        cd openwrt
-        JOBS=$(nproc || echo 2)
-        echo "Using $JOBS parallel jobs"
-        export CCACHE_DIR="$HOME/.ccache"
-        mkdir -p "$CCACHE_DIR"
-        ccache -M 2G || true
-        time make -j"$JOBS" world || make -j1 V=s world
+      - name: Build Firmware
+        run: |
+          cd openwrt
+          JOBS=$(nproc || echo 2)
+          echo "Using $JOBS parallel jobs"
+          export CCACHE_DIR="$HOME/.ccache"
+          mkdir -p "$CCACHE_DIR"
+          ccache -M 2G || true
+          time make -j"$JOBS" world || make -j1 V=s world
 
-    - name: Upload Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: OpenWrt_22.03_SNAPSHOT_ZTE_E8820V2_PROMAX_${{ env.BUILD_DATE }}
-        path: openwrt/bin/targets/ramips/mt7621/
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenWrt_22.03_SNAPSHOT_ZTE_E8820V2_PROMAX_${{ env.BUILD_DATE }}
+          path: openwrt/bin/targets/ramips/mt7621/
