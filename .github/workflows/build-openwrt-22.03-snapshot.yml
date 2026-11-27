@@ -72,24 +72,10 @@ jobs:
         run: |
           set -e
           cp custom/mt7621_zte_e8820v2.dts openwrt/target/linux/ramips/dts/mt7621_zte_e8820v2.dts
-
-          cat << 'EOF' >> openwrt/target/linux/ramips/image/mt7621.mk
-
-define Device/zte_e8820v2
-  $(Device/dsa-migration)
-  $(Device/uimage-lzma-loader)
-  IMAGE_SIZE := 16064k
-  DEVICE_VENDOR := ZTE
-  DEVICE_MODEL := E8820V2
-  DEVICE_PACKAGES := kmod-mt7603 kmod-mt76x2 kmod-usb2 kmod-usb-ledtrig-usbport
-endef
-TARGET_DEVICES += zte_e8820v2
-EOF
-
+          printf '\ndefine Device/zte_e8820v2\n  $(Device/dsa-migration)\n  $(Device/uimage-lzma-loader)\n  IMAGE_SIZE := 16064k\n  DEVICE_VENDOR := ZTE\n  DEVICE_MODEL := E8820V2\n  DEVICE_PACKAGES := kmod-mt7603 kmod-mt76x2 kmod-usb2 kmod-usb-ledtrig-usbport\nendef\nTARGET_DEVICES += zte_e8820v2\n' >> openwrt/target/linux/ramips/image/mt7621.mk
           cp custom/diffconfig openwrt/.config
           cd openwrt
           make defconfig
-
           chmod +x ../diy-part2.sh
           GITHUB_WORKSPACE="$(cd .. && pwd)" ../diy-part2.sh
           make defconfig
