@@ -101,3 +101,18 @@ jobs:
         with:
           name: OpenWrt_22.03_SNAPSHOT_ZTE_E8820V2_PROMAX_${{ env.BUILD_DATE }}
           path: openwrt/bin/targets/ramips/mt7621/
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        if: success()
+        with:
+          tag_name: v${{ env.BUILD_DATE }}
+          name: OpenWrt 22.03 ZTE E8820V2 (PROMAX) - ${{ env.BUILD_DATE }}
+          body: |
+            Custom OpenWrt 22.03 Snapshot firmware for ZTE E8820V2 / E8822.
+            Build Date: ${{ env.BUILD_DATE }}
+          files: |
+            openwrt/bin/targets/ramips/mt7621/*.bin
+            openwrt/bin/targets/ramips/mt7621/sha256sums
+          draft: false
+          prerelease: false
