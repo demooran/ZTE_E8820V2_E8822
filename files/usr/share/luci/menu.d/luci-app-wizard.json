@@ -1,0 +1,14 @@
+{
+	"admin/initsetup": {
+		"title": "البرمجة السريعة",
+		"order": 1,
+		"action": {
+			"type": "view",
+			"path": "wizard/initsetup"
+		},
+		"depends": {
+			"acl": [ "luci-app-wizard" ],
+			"uci": { "wizard": true }
+		}
+	}
+}

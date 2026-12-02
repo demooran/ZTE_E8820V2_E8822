@@ -1,0 +1,6 @@
+config wizard 'default'
+	option set_Settings 'owifi_Vlan'
+	option lan_ipaddr '192.168.1.1'
+	option lan_netmask '255.255.255.0'
+	option wifi_ssid 'SAKHR_4G'
+	option wifi_flag_Vlan '0'

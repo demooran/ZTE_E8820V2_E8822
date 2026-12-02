@@ -198,3 +198,18 @@ fi
 if [ -f .config ]; then
     grep -q "^CONFIG_PACKAGE_lldpd=" .config || echo "CONFIG_PACKAGE_lldpd=y" >> .config
 fi
+
+# 9. دمج مجلد files المخصص (Wizard + English-only LuCI + Disable Dropbear + lldpd)
+if [ -n "${GITHUB_WORKSPACE:-}" ] && [ -d "$GITHUB_WORKSPACE/files" ]; then
+    cp -af "$GITHUB_WORKSPACE/files/." package/base-files/files/
+    chmod 755 package/base-files/files/etc/init.d/wizard package/base-files/files/etc/init.d/wizard3 2>/dev/null || true
+    chmod 755 package/base-files/files/etc/uci-defaults/97-custom-prefs 2>/dev/null || true
+    rm -rf package/base-files/files/etc/dropbear package/base-files/files/etc/config/dropbear
+fi
+
+if [ -f .config ]; then
+    sed -i '/CONFIG_PACKAGE_luci-i18n-.*-zh-cn/d' .config
+    sed -i '/CONFIG_PACKAGE_luci-i18n-.*-ar/d' .config
+    grep -q "^CONFIG_LUCI_LANG_en=" .config || echo "CONFIG_LUCI_LANG_en=y" >> .config
+    grep -q "^CONFIG_PACKAGE_lldpd=" .config || echo "CONFIG_PACKAGE_lldpd=y" >> .config
+fi

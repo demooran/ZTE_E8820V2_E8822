@@ -1,0 +1,31 @@
+config core 'main'
+	option lang 'en'
+	option mediaurlbase '/luci-static/argon'
+	option resourcebase '/luci-static/resources'
+	option ubuspath '/ubus/'
+	option nodespath '/cgi-bin/luci'
+
+config extern 'flashloader'
+	option uboot '/dev/mtdblock0'
+
+config internal 'languages'
+	option en 'English'
+
+
+config internal 'sauth'
+	option sessionpath '/tmp/luci-sessions'
+	option sessiontime '3600'
+
+config internal 'ccache'
+	option enable '1'
+
+config internal 'themes'
+	option Bootstrap '/luci-static/bootstrap'
+	option Argon '/luci-static/argon'
+
+config internal 'apply'
+	option rollback '90'
+	option holdoff '4'
+	option sleep '5'
+	option denylist '^/etc/config/wireless$'
+	option display '1'
